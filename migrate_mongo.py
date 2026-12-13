@@ -81,18 +81,18 @@ def extract_from_postgres(dsn):
         "laptimes": "SELECT * FROM ergastf1.laptimes ORDER BY raceid, driverid, lap",
     }
 
-    raw = {}
+    postgres_tables_rows = {}
     with psycopg.connect(dsn, row_factory=dict_row) as conn:
         for name, sql in queries.items():
-            raw[name] = conn.execute(sql).fetchall()
-    return raw
+            postgres_tables_rows[name] = conn.execute(sql).fetchall()
+    return postgres_tables_rows
 
 
 # Transform
 
-def build_circuits(raw_circuits):
+def build_circuits(circuits):
     docs = []
-    for c in raw_circuits:
+    for c in circuits:
         docs.append({
             "_id": c["circuitid"],
             "circuitRef": c["circuitref"],
@@ -107,9 +107,9 @@ def build_circuits(raw_circuits):
     return docs
 
 
-def build_constructors(raw_constructors):
+def build_constructors(constructors):
     docs = []
-    for con in raw_constructors:
+    for con in constructors:
         docs.append({
             "_id": con["constructorid"],
             "constructorRef": con["constructorref"],
@@ -120,9 +120,9 @@ def build_constructors(raw_constructors):
     return docs
 
 
-def build_drivers(raw_drivers, results_by_driver):
+def build_drivers(drivers, results_by_driver):
     docs = []
-    for d in raw_drivers:
+    for d in drivers:
         driver_results = results_by_driver[d["driverid"]]
         wins = sum(1 for res in driver_results if res["position"] == 1)
         total_points = sum(float(res["points"]) for res in driver_results)
@@ -146,9 +146,9 @@ def build_drivers(raw_drivers, results_by_driver):
     return docs
 
 
-def build_races(raw_races, seasons, circuits, drivers, constructors, statuses, results_by_race):
+def build_races(races, seasons, circuits, drivers, constructors, statuses, results_by_race):
     docs = []
-    for r in raw_races:
+    for r in races:
         circuit = circuits[r["circuitid"]]
         season = seasons.get(r["year"])
 
@@ -278,27 +278,31 @@ def build_driver_race_laps(races, circuits, drivers, laps_by_race_driver, pitsto
     return docs
 
 
-def transform_all(raw):
-    # Index par clé primaire
-    seasons = row_by_key(raw["seasons"], "year")
-    circuits = row_by_key(raw["circuits"], "circuitid")
-    constructors = row_by_key(raw["constructors"], "constructorid")
-    drivers = row_by_key(raw["drivers"], "driverid")
-    statuses = row_by_key(raw["statuses"], "statusid")
-    races = row_by_key(raw["races"], "raceid")
+def transform_all(postgres_tables_rows):
+    seasons = row_by_key(postgres_tables_rows["seasons"], "year")
+    circuits = row_by_key(postgres_tables_rows["circuits"], "circuitid")
+    constructors = row_by_key(postgres_tables_rows["constructors"], "constructorid")
+    drivers = row_by_key(postgres_tables_rows["drivers"], "driverid")
+    statuses = row_by_key(postgres_tables_rows["statuses"], "statusid")
+    races = row_by_key(postgres_tables_rows["races"], "raceid")
 
-    # Regroupement des lignes par clé parente
-    results_by_race = rows_by_keys(raw["results"], "raceid")
-    results_by_driver = rows_by_keys(raw["results"], "driverid")
-    laps_by_race_driver = rows_by_keys(raw["laptimes"], "raceid", "driverid")
-    pitstops_by_race_driver = rows_by_keys(raw["pitstops"], "raceid", "driverid")
+    results_by_race = rows_by_keys(postgres_tables_rows["results"], "raceid")
+    results_by_driver = rows_by_keys(postgres_tables_rows["results"], "driverid")
+    laps_by_race_driver = rows_by_keys(postgres_tables_rows["laptimes"], "raceid", "driverid")
+    pitstops_by_race_driver = rows_by_keys(postgres_tables_rows["pitstops"], "raceid", "driverid")
 
     return {
-        "circuits": build_circuits(raw["circuits"]),
-        "constructors": build_constructors(raw["constructors"]),
-        "drivers": build_drivers(raw["drivers"], results_by_driver),
+        "circuits": build_circuits(postgres_tables_rows["circuits"]),
+        "constructors": build_constructors(postgres_tables_rows["constructors"]),
+        "drivers": build_drivers(postgres_tables_rows["drivers"], results_by_driver),
         "races": build_races(
-            raw["races"], seasons, circuits, drivers, constructors, statuses, results_by_race
+            postgres_tables_rows["races"],
+            seasons,
+            circuits,
+            drivers,
+            constructors,
+            statuses,
+            results_by_race,
         ),
         "driver_race_laps": build_driver_race_laps(
             races, circuits, drivers, laps_by_race_driver, pitstops_by_race_driver
@@ -328,14 +332,14 @@ def create_indexes(db):
 
 # Validation
 
-def validate_migration(db, raw):
+def validate_migration(db, postgres_tables_rows):
     for col in ("circuits", "constructors", "drivers", "races"):
-        assert db[col].count_documents({}) == len(raw[col]), f"Écart sur {col}"
+        assert db[col].count_documents({}) == len(postgres_tables_rows[col]), f"Écart sur {col}"
 
     mongo_results = 0
     for doc in db["races"].find({}, {"results": 1}):
         mongo_results += len(doc["results"])
-    assert mongo_results == len(raw["results"]), "Écart sur races.results"
+    assert mongo_results == len(postgres_tables_rows["results"]), "Écart sur races.results"
 
     mongo_laptimes = 0
     mongo_pitstops = 0
@@ -345,17 +349,17 @@ def validate_migration(db, raw):
                 mongo_laptimes += 1
             mongo_pitstops += len(lap["pitstops"])
 
-    assert mongo_laptimes == len(raw["laptimes"]), "Écart sur laptimes"
-    assert mongo_pitstops == len(raw["pitstops"]), "Écart sur pitstops"
+    assert mongo_laptimes == len(postgres_tables_rows["laptimes"]), "Écart sur laptimes"
+    assert mongo_pitstops == len(postgres_tables_rows["pitstops"]), "Écart sur pitstops"
 
     print("\nTests élémentaires de migration validés")
 
 
 def main():
     t0 = time.perf_counter()
-    raw = extract_from_postgres(PG_DSN)
+    postgres_tables_rows = extract_from_postgres(PG_DSN)
     t1 = time.perf_counter()
-    collections = transform_all(raw)
+    collections = transform_all(postgres_tables_rows)
     t2 = time.perf_counter()
 
     with MongoClient(MONGO_URI) as client:
@@ -379,7 +383,7 @@ def main():
         total_mb = stats["storageSize"] + stats["indexSize"]
         print(f"  Taille disque MongoDB : données={stats['storageSize']:.2f} Mo, index={stats['indexSize']:.2f} Mo, total={total_mb:.2f} Mo")
 
-        validate_migration(db, raw)
+        validate_migration(db, postgres_tables_rows)
 
 
 if __name__ == "__main__":
