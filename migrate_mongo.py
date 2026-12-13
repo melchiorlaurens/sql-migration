@@ -2,11 +2,6 @@
 
 Usage :
     python migrate_mongo.py
-
-Variables d'environnement :
-    PG_DSN    (défaut : postgresql://postgres:ergast@localhost:5432/ergast)
-    MONGO_URI (défaut : mongodb://localhost:27017)
-    MONGO_DB  (défaut : ergast)
 """
 
 from collections import defaultdict
@@ -42,9 +37,7 @@ INDEXES = {
 }
 
 
-# ---------------------------------------------------------------------------
 # Utilitaires
-# ---------------------------------------------------------------------------
 
 def iso(val):
     """Convertit un date/time Postgres en chaîne ISO, ou retourne None."""
@@ -53,7 +46,7 @@ def iso(val):
     return val.isoformat()
 
 
-def index_by(rows, key):
+def row_by_key(rows, key):
     """Construit un dictionnaire {row[key]: row} pour retrouver une ligne par sa clé."""
     indexed = {}
     for row in rows:
@@ -61,7 +54,7 @@ def index_by(rows, key):
     return indexed
 
 
-def group_by(rows, *keys):
+def rows_by_keys(rows, *keys):
     """Regroupe dans une liste toutes les lignes qui partagent la même clé."""
     groups = defaultdict(list)
     for row in rows:
@@ -73,9 +66,7 @@ def group_by(rows, *keys):
     return groups
 
 
-# ---------------------------------------------------------------------------
-# Étape 1 : Extract (lecture des 9 tables retenues depuis PostgreSQL)
-# ---------------------------------------------------------------------------
+# Extract
 
 def extract_from_postgres(dsn):
     queries = {
@@ -97,9 +88,7 @@ def extract_from_postgres(dsn):
     return raw
 
 
-# ---------------------------------------------------------------------------
-# Étape 2 : Transform (construction pure des 5 collections MongoDB)
-# ---------------------------------------------------------------------------
+# Transform
 
 def build_circuits(raw_circuits):
     docs = []
@@ -242,8 +231,8 @@ def build_driver_race_laps(races, circuits, drivers, laps_by_race_driver, pitsto
         circuit = circuits[race["circuitid"]]
         driver = drivers[driver_id]
 
-        race_driver_lap_by_number = index_by(laps_by_race_driver[(race_id, driver_id)], "lap")
-        race_driver_pitstops_by_lap = group_by(pitstops_by_race_driver[(race_id, driver_id)], "lap")
+        race_driver_lap_by_number = row_by_key(laps_by_race_driver[(race_id, driver_id)], "lap")
+        race_driver_pitstops_by_lap = rows_by_keys(pitstops_by_race_driver[(race_id, driver_id)], "lap")
         all_lap_numbers = sorted(
             set(race_driver_lap_by_number.keys()) | set(race_driver_pitstops_by_lap.keys())
         )
@@ -292,18 +281,18 @@ def build_driver_race_laps(races, circuits, drivers, laps_by_race_driver, pitsto
 
 def transform_all(raw):
     # Indexation par clé primaire
-    seasons = index_by(raw["seasons"], "year")
-    circuits = index_by(raw["circuits"], "circuitid")
-    constructors = index_by(raw["constructors"], "constructorid")
-    drivers = index_by(raw["drivers"], "driverid")
-    statuses = index_by(raw["statuses"], "statusid")
-    races = index_by(raw["races"], "raceid")
+    seasons = row_by_key(raw["seasons"], "year")
+    circuits = row_by_key(raw["circuits"], "circuitid")
+    constructors = row_by_key(raw["constructors"], "constructorid")
+    drivers = row_by_key(raw["drivers"], "driverid")
+    statuses = row_by_key(raw["statuses"], "statusid")
+    races = row_by_key(raw["races"], "raceid")
 
     # Regroupement des lignes par clé parente
-    results_by_race = group_by(raw["results"], "raceid")
-    results_by_driver = group_by(raw["results"], "driverid")
-    laps_by_race_driver = group_by(raw["laptimes"], "raceid", "driverid")
-    pitstops_by_race_driver = group_by(raw["pitstops"], "raceid", "driverid")
+    results_by_race = rows_by_keys(raw["results"], "raceid")
+    results_by_driver = rows_by_keys(raw["results"], "driverid")
+    laps_by_race_driver = rows_by_keys(raw["laptimes"], "raceid", "driverid")
+    pitstops_by_race_driver = rows_by_keys(raw["pitstops"], "raceid", "driverid")
 
     return {
         "circuits": build_circuits(raw["circuits"]),
@@ -318,9 +307,7 @@ def transform_all(raw):
     }
 
 
-# ---------------------------------------------------------------------------
-# Étape 3 : Load (reset + insertion par lots + index)
-# ---------------------------------------------------------------------------
+# Load
 
 def insert_in_batches(collection, docs, batch_size=BATCH_SIZE):
     for i in range(0, len(docs), batch_size):
@@ -340,9 +327,7 @@ def create_indexes(db):
             db[col_name].create_index(keys)
 
 
-# ---------------------------------------------------------------------------
-# Étape 4 : Validation & métriques
-# ---------------------------------------------------------------------------
+# Validation
 
 def validate_migration(db, raw):
     print("\n=== Validation PostgreSQL vs MongoDB ===")
@@ -408,38 +393,25 @@ def print_storage_stats(db):
 
 def main():
     t0 = time.perf_counter()
-
-    print("1/4 Extraction depuis PostgreSQL...")
-    t_ext = time.perf_counter()
     raw = extract_from_postgres(PG_DSN)
-    d_extract = time.perf_counter() - t_ext
-
-    print("2/4 Transformation vers le schéma MongoDB...")
-    t_tr = time.perf_counter()
+    t1 = time.perf_counter()
     collections = transform_all(raw)
-    d_transform = time.perf_counter() - t_tr
+    t2 = time.perf_counter()
 
     with MongoClient(MONGO_URI) as client:
         db = client[MONGO_DB]
 
-        print("3/4 Chargement dans MongoDB...")
-        t_load = time.perf_counter()
         load_into_mongodb(db, collections)
-        d_load = time.perf_counter() - t_load
-
-        print("4/4 Création des index...")
-        t_idx = time.perf_counter()
+        t3 = time.perf_counter()
         create_indexes(db)
-        d_idx = time.perf_counter() - t_idx
-
-        d_total = time.perf_counter() - t0
+        t4 = time.perf_counter()
 
         print("\n=== Temps de migration (ETL) ===")
-        print(f"  Extract   : {d_extract:.2f} s")
-        print(f"  Transform : {d_transform:.2f} s")
-        print(f"  Load      : {d_load:.2f} s")
-        print(f"  Indexes   : {d_idx:.2f} s")
-        print(f"  Total     : {d_total:.2f} s")
+        print(f"  Extraction depuis PostgreSQL : {t1 - t0:.2f} s")
+        print(f"  Transformation en documents  : {t2 - t1:.2f} s")
+        print(f"  Chargement dans MongoDB      : {t3 - t2:.2f} s")
+        print(f"  Création des index           : {t4 - t3:.2f} s")
+        print(f"  Total                        : {t4 - t0:.2f} s")
 
         print(f"\n  Documents créés : {', '.join(f'{k}={len(v)}' for k, v in collections.items())}")
         print_storage_stats(db)
