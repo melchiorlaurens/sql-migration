@@ -1,4 +1,4 @@
-"""Migration PostgreSQL vers MongoDB.
+"""Migration PostgreSQL vers MongoDB
 
 Usage :
     python migrate_mongo.py
@@ -54,7 +54,7 @@ def iso(val):
 
 
 def index_by(rows, key):
-    """Construit un dictionnaire {row[key]: row} pour un lookup 1-vers-1."""
+    """Construit un dictionnaire {row[key]: row} pour retrouver une ligne par sa clé."""
     indexed = {}
     for row in rows:
         indexed[row[key]] = row
@@ -62,7 +62,7 @@ def index_by(rows, key):
 
 
 def group_by(rows, *keys):
-    """Regroupe les lignes par une ou plusieurs clés pour un lien 1-vers-N."""
+    """Regroupe dans une liste toutes les lignes qui partagent la même clé."""
     groups = defaultdict(list)
     for row in rows:
         if len(keys) == 1:
@@ -92,10 +92,8 @@ def extract_from_postgres(dsn):
 
     raw = {}
     with psycopg.connect(dsn, row_factory=dict_row) as conn:
-        with conn.cursor() as cur:
-            for name, sql in queries.items():
-                cur.execute(sql)
-                raw[name] = cur.fetchall()
+        for name, sql in queries.items():
+            raw[name] = conn.execute(sql).fetchall()
     return raw
 
 
@@ -137,12 +135,8 @@ def build_drivers(raw_drivers, results_by_driver):
     docs = []
     for d in raw_drivers:
         driver_results = results_by_driver[d["driverid"]]
-        wins = 0
-        total_points = 0.0
-        for res in driver_results:
-            if res["position"] == 1:
-                wins += 1
-            total_points += float(res["points"])
+        wins = sum(1 for res in driver_results if res["position"] == 1)
+        total_points = sum(float(res["points"]) for res in driver_results)
 
         docs.append({
             "_id": d["driverid"],
@@ -235,26 +229,30 @@ def build_races(raw_races, seasons, circuits, drivers, constructors, statuses, r
     return docs
 
 
-def build_driver_race_laps(races, circuits, drivers, laps_by_rd, pitstops_by_rd):
+def build_driver_race_laps(races, circuits, drivers, laps_by_race_driver, pitstops_by_race_driver):
     # Union des couples (raceid, driverid) présents dans laptimes ou pitstops
     # pour ne perdre aucun arrêt aux stands même s'il n'y a pas de temps au tour.
-    all_pairs = sorted(set(laps_by_rd.keys()) | set(pitstops_by_rd.keys()))
+    all_driver_race_pairs = sorted(
+        set(laps_by_race_driver.keys()) | set(pitstops_by_race_driver.keys())
+    )
 
     docs = []
-    for race_id, driver_id in all_pairs:
+    for race_id, driver_id in all_driver_race_pairs:
         race = races[race_id]
         circuit = circuits[race["circuitid"]]
         driver = drivers[driver_id]
 
-        lap_by_num = index_by(laps_by_rd[(race_id, driver_id)], "lap")
-        stops_by_lap = group_by(pitstops_by_rd[(race_id, driver_id)], "lap")
-        all_lap_nums = sorted(set(lap_by_num.keys()) | set(stops_by_lap.keys()))
+        race_driver_lap_by_number = index_by(laps_by_race_driver[(race_id, driver_id)], "lap")
+        race_driver_pitstops_by_lap = group_by(pitstops_by_race_driver[(race_id, driver_id)], "lap")
+        all_lap_numbers = sorted(
+            set(race_driver_lap_by_number.keys()) | set(race_driver_pitstops_by_lap.keys())
+        )
 
         lap_docs = []
-        for lap_num in all_lap_nums:
-            lt = lap_by_num.get(lap_num)
+        for lap_num in all_lap_numbers:
+            lap_row = race_driver_lap_by_number.get(lap_num)
             pitstop_docs = []
-            for ps in stops_by_lap[lap_num]:
+            for ps in race_driver_pitstops_by_lap[lap_num]:
                 pitstop_docs.append({
                     "stop": ps["stop"],
                     "time": iso(ps["time"]),
@@ -264,9 +262,9 @@ def build_driver_race_laps(races, circuits, drivers, laps_by_rd, pitstops_by_rd)
 
             lap_docs.append({
                 "lap": lap_num,
-                "position": lt["position"] if lt else None,
-                "time": lt["time"] if lt else None,
-                "milliseconds": lt["milliseconds"] if lt else None,
+                "position": lap_row["position"] if lap_row else None,
+                "time": lap_row["time"] if lap_row else None,
+                "milliseconds": lap_row["milliseconds"] if lap_row else None,
                 "pitstops": pitstop_docs,
             })
 
@@ -293,7 +291,7 @@ def build_driver_race_laps(races, circuits, drivers, laps_by_rd, pitstops_by_rd)
 
 
 def transform_all(raw):
-    # Lookups 1-vers-1 par clé primaire
+    # Indexation par clé primaire
     seasons = index_by(raw["seasons"], "year")
     circuits = index_by(raw["circuits"], "circuitid")
     constructors = index_by(raw["constructors"], "constructorid")
@@ -301,11 +299,11 @@ def transform_all(raw):
     statuses = index_by(raw["statuses"], "statusid")
     races = index_by(raw["races"], "raceid")
 
-    # Regroupements 1-vers-N
+    # Regroupement des lignes par clé parente
     results_by_race = group_by(raw["results"], "raceid")
     results_by_driver = group_by(raw["results"], "driverid")
-    laps_by_rd = group_by(raw["laptimes"], "raceid", "driverid")
-    pitstops_by_rd = group_by(raw["pitstops"], "raceid", "driverid")
+    laps_by_race_driver = group_by(raw["laptimes"], "raceid", "driverid")
+    pitstops_by_race_driver = group_by(raw["pitstops"], "raceid", "driverid")
 
     return {
         "circuits": build_circuits(raw["circuits"]),
@@ -315,7 +313,7 @@ def transform_all(raw):
             raw["races"], seasons, circuits, drivers, constructors, statuses, results_by_race
         ),
         "driver_race_laps": build_driver_race_laps(
-            races, circuits, drivers, laps_by_rd, pitstops_by_rd
+            races, circuits, drivers, laps_by_race_driver, pitstops_by_race_driver
         ),
     }
 
@@ -347,72 +345,65 @@ def create_indexes(db):
 # ---------------------------------------------------------------------------
 
 def validate_migration(db, raw):
-    checks = [
-        ("circuits", len(raw["circuits"]), db["circuits"].count_documents({})),
-        ("constructors", len(raw["constructors"]), db["constructors"].count_documents({})),
-        ("drivers", len(raw["drivers"]), db["drivers"].count_documents({})),
-        ("races", len(raw["races"]), db["races"].count_documents({})),
-    ]
-
-    # Nombre total de results imbriqués dans races
-    agg_results = list(db["races"].aggregate([
-        {"$project": {"n": {"$size": "$results"}}},
-        {"$group": {"_id": None, "total": {"$sum": "$n"}}},
-    ]))
-    mongo_results = agg_results[0]["total"] if agg_results else 0
-    checks.append(("races.results", len(raw["results"]), mongo_results))
-
-    # Nombre total de laptimes (tours avec milliseconds != null) et de pitstops
-    agg_laps = list(db["driver_race_laps"].aggregate([
-        {"$unwind": "$laps"},
-        {"$group": {
-            "_id": None,
-            "laptimes": {"$sum": {"$cond": [{"$ne": ["$laps.milliseconds", None]}, 1, 0]}},
-            "pitstops": {"$sum": {"$size": "$laps.pitstops"}},
-        }},
-    ]))
-    mongo_laptimes = agg_laps[0]["laptimes"] if agg_laps else 0
-    mongo_pitstops = agg_laps[0]["pitstops"] if agg_laps else 0
-    checks.append(("driver_race_laps (laptimes)", len(raw["laptimes"]), mongo_laptimes))
-    checks.append(("driver_race_laps (pitstops)", len(raw["pitstops"]), mongo_pitstops))
-
-    # Cohérence des careerStats précalculés dans drivers
-    pg_wins = sum(1 for r in raw["results"] if r["position"] == 1)
-    pg_points = round(sum(float(r["points"]) for r in raw["results"]), 2)
-    agg_stats = list(db["drivers"].aggregate([
-        {"$group": {
-            "_id": None,
-            "racesCount": {"$sum": "$careerStats.racesCount"},
-            "wins": {"$sum": "$careerStats.wins"},
-            "totalPoints": {"$sum": "$careerStats.totalPoints"},
-        }},
-    ]))
-    mongo_stats = agg_stats[0] if agg_stats else {"racesCount": 0, "wins": 0, "totalPoints": 0.0}
-    checks.append(("drivers.careerStats.racesCount", len(raw["results"]), mongo_stats["racesCount"]))
-    checks.append(("drivers.careerStats.wins", pg_wins, mongo_stats["wins"]))
-    checks.append(("drivers.careerStats.totalPoints", pg_points, round(mongo_stats["totalPoints"], 2)))
-
     print("\n=== Validation PostgreSQL vs MongoDB ===")
     all_ok = True
-    for label, expected, actual in checks:
+
+    def check(label, expected, actual):
+        nonlocal all_ok
         ok = expected == actual
         status = "OK" if ok else "ERREUR"
         print(f"  [{status}] {label:<32} Postgres={expected} | Mongo={actual}")
         if not ok:
             all_ok = False
 
+    # 1. Nombre de documents par collection principale
+    check("circuits", len(raw["circuits"]), db["circuits"].count_documents({}))
+    check("constructors", len(raw["constructors"]), db["constructors"].count_documents({}))
+    check("drivers", len(raw["drivers"]), db["drivers"].count_documents({}))
+    check("races", len(raw["races"]), db["races"].count_documents({}))
+
+    # 2. Nombre total de résultats imbriqués dans races (curseur en streaming)
+    mongo_results = 0
+    for doc in db["races"].find({}, {"results": 1}):
+        mongo_results += len(doc["results"])
+    check("races.results", len(raw["results"]), mongo_results)
+
+    # 3. Nombre total de laptimes et de pitstops dans driver_race_laps (curseur en streaming)
+    mongo_laptimes = 0
+    mongo_pitstops = 0
+    for doc in db["driver_race_laps"].find({}, {"laps.milliseconds": 1, "laps.pitstops": 1}):
+        for lap in doc["laps"]:
+            if lap["milliseconds"] is not None:
+                mongo_laptimes += 1
+            mongo_pitstops += len(lap["pitstops"])
+    check("driver_race_laps (laptimes)", len(raw["laptimes"]), mongo_laptimes)
+    check("driver_race_laps (pitstops)", len(raw["pitstops"]), mongo_pitstops)
+
+    # 4. Somme globale des careerStats précalculés sur l'ensemble des pilotes
+    pg_wins = sum(1 for r in raw["results"] if r["position"] == 1)
+    pg_points = round(sum(float(r["points"]) for r in raw["results"]), 2)
+
+    mongo_races_count = 0
+    mongo_wins = 0
+    mongo_points = 0.0
+    for doc in db["drivers"].find({}, {"careerStats": 1}):
+        stats = doc["careerStats"]
+        mongo_races_count += stats["racesCount"]
+        mongo_wins += stats["wins"]
+        mongo_points += stats["totalPoints"]
+
+    check("drivers.careerStats.racesCount", len(raw["results"]), mongo_races_count)
+    check("drivers.careerStats.wins", pg_wins, mongo_wins)
+    check("drivers.careerStats.totalPoints", pg_points, round(mongo_points, 2))
+
     if not all_ok:
         raise RuntimeError("La validation a détecté au moins un écart entre PostgreSQL et MongoDB.")
 
 
 def print_storage_stats(db):
-    stats = db.command("dbStats")
-    mb = 1024 * 1024
-    print("\n=== Taille sur disque MongoDB ===")
-    print(f"  Données (non compressées) : {stats['dataSize'] / mb:.2f} Mo")
-    print(f"  Stockage disque (WiredTiger) : {stats['storageSize'] / mb:.2f} Mo")
-    print(f"  Index : {stats['indexSize'] / mb:.2f} Mo")
-    print(f"  Total disque (données + index) : {(stats['storageSize'] + stats['indexSize']) / mb:.2f} Mo")
+    stats = db.command("dbStats", scale=1024 * 1024)
+    total = stats["storageSize"] + stats["indexSize"]
+    print(f"\nTaille disque MongoDB : données={stats['storageSize']:.2f} Mo, index={stats['indexSize']:.2f} Mo, total={total:.2f} Mo")
 
 
 def main():
