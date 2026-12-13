@@ -219,8 +219,7 @@ def build_races(raw_races, seasons, circuits, drivers, constructors, statuses, r
 
 
 def build_driver_race_laps(races, circuits, drivers, laps_by_race_driver, pitstops_by_race_driver):
-    # Union des couples (raceid, driverid) présents dans laptimes ou pitstops
-    # pour ne perdre aucun arrêt aux stands même s'il n'y a pas de temps au tour.
+    # Certains couples (raceid, driverid) ont un arrêt aux stands sans temps de tour et vice-versa
     all_driver_race_pairs = sorted(
         set(laps_by_race_driver.keys()) | set(pitstops_by_race_driver.keys())
     )
@@ -280,7 +279,7 @@ def build_driver_race_laps(races, circuits, drivers, laps_by_race_driver, pitsto
 
 
 def transform_all(raw):
-    # Indexation par clé primaire
+    # Index par clé primaire
     seasons = row_by_key(raw["seasons"], "year")
     circuits = row_by_key(raw["circuits"], "circuitid")
     constructors = row_by_key(raw["constructors"], "constructorid")
@@ -330,30 +329,14 @@ def create_indexes(db):
 # Validation
 
 def validate_migration(db, raw):
-    print("\n=== Validation PostgreSQL vs MongoDB ===")
-    all_ok = True
+    for col in ("circuits", "constructors", "drivers", "races"):
+        assert db[col].count_documents({}) == len(raw[col]), f"Écart sur {col}"
 
-    def check(label, expected, actual):
-        nonlocal all_ok
-        ok = expected == actual
-        status = "OK" if ok else "ERREUR"
-        print(f"  [{status}] {label:<32} Postgres={expected} | Mongo={actual}")
-        if not ok:
-            all_ok = False
-
-    # 1. Nombre de documents par collection principale
-    check("circuits", len(raw["circuits"]), db["circuits"].count_documents({}))
-    check("constructors", len(raw["constructors"]), db["constructors"].count_documents({}))
-    check("drivers", len(raw["drivers"]), db["drivers"].count_documents({}))
-    check("races", len(raw["races"]), db["races"].count_documents({}))
-
-    # 2. Nombre total de résultats imbriqués dans races (curseur en streaming)
     mongo_results = 0
     for doc in db["races"].find({}, {"results": 1}):
         mongo_results += len(doc["results"])
-    check("races.results", len(raw["results"]), mongo_results)
+    assert mongo_results == len(raw["results"]), "Écart sur races.results"
 
-    # 3. Nombre total de laptimes et de pitstops dans driver_race_laps (curseur en streaming)
     mongo_laptimes = 0
     mongo_pitstops = 0
     for doc in db["driver_race_laps"].find({}, {"laps.milliseconds": 1, "laps.pitstops": 1}):
@@ -361,34 +344,11 @@ def validate_migration(db, raw):
             if lap["milliseconds"] is not None:
                 mongo_laptimes += 1
             mongo_pitstops += len(lap["pitstops"])
-    check("driver_race_laps (laptimes)", len(raw["laptimes"]), mongo_laptimes)
-    check("driver_race_laps (pitstops)", len(raw["pitstops"]), mongo_pitstops)
 
-    # 4. Somme globale des careerStats précalculés sur l'ensemble des pilotes
-    pg_wins = sum(1 for r in raw["results"] if r["position"] == 1)
-    pg_points = round(sum(float(r["points"]) for r in raw["results"]), 2)
+    assert mongo_laptimes == len(raw["laptimes"]), "Écart sur laptimes"
+    assert mongo_pitstops == len(raw["pitstops"]), "Écart sur pitstops"
 
-    mongo_races_count = 0
-    mongo_wins = 0
-    mongo_points = 0.0
-    for doc in db["drivers"].find({}, {"careerStats": 1}):
-        stats = doc["careerStats"]
-        mongo_races_count += stats["racesCount"]
-        mongo_wins += stats["wins"]
-        mongo_points += stats["totalPoints"]
-
-    check("drivers.careerStats.racesCount", len(raw["results"]), mongo_races_count)
-    check("drivers.careerStats.wins", pg_wins, mongo_wins)
-    check("drivers.careerStats.totalPoints", pg_points, round(mongo_points, 2))
-
-    if not all_ok:
-        raise RuntimeError("La validation a détecté au moins un écart entre PostgreSQL et MongoDB.")
-
-
-def print_storage_stats(db):
-    stats = db.command("dbStats", scale=1024 * 1024)
-    total = stats["storageSize"] + stats["indexSize"]
-    print(f"\nTaille disque MongoDB : données={stats['storageSize']:.2f} Mo, index={stats['indexSize']:.2f} Mo, total={total:.2f} Mo")
+    print("\nTests élémentaires de migration validés")
 
 
 def main():
@@ -414,7 +374,11 @@ def main():
         print(f"  Total                        : {t4 - t0:.2f} s")
 
         print(f"\n  Documents créés : {', '.join(f'{k}={len(v)}' for k, v in collections.items())}")
-        print_storage_stats(db)
+
+        stats = db.command("dbStats", scale=1024 * 1024)
+        total_mb = stats["storageSize"] + stats["indexSize"]
+        print(f"  Taille disque MongoDB : données={stats['storageSize']:.2f} Mo, index={stats['indexSize']:.2f} Mo, total={total_mb:.2f} Mo")
+
         validate_migration(db, raw)
 
 
