@@ -5,6 +5,6 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "psycopg>=3.3.10",
+    "psycopg[binary]>=3.3.10",
     "pymongo>=4.10",
 ]
