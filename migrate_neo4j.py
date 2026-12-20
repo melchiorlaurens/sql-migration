@@ -1,4 +1,4 @@
-"""Migration PostgreSQL -> CSV -> Neo4j (script minimal).
+"""Migration PostgreSQL vers Neo4j via csv.
 
 Usage :
   uv run python migrate_neo4j.py

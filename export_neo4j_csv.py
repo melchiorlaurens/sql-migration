@@ -1,10 +1,8 @@
-"""Export des 9 tables Ergast depuis PostgreSQL en CSV pour Neo4j LOAD CSV.
-
-Exporte les mêmes 9 tables que migrate_mongo.py
+"""Export des 9 tables choisies depuis PostgreSQL en CSV pour Neo4j.
 
 Usage :
     uv run python export_neo4j_csv.py
-    OUT_DIR=/chemin/vers/neo4j/import/f1 uv run python export_neo4j_csv.py
+    uv run python export_neo4j_csv.py
 """
 
 import os

@@ -379,10 +379,6 @@ def main():
 
         print(f"\n  Documents créés : {', '.join(f'{k}={len(v)}' for k, v in collections.items())}")
 
-        stats = db.command("dbStats", scale=1024 * 1024)
-        total_mb = stats["storageSize"] + stats["indexSize"]
-        print(f"  Taille disque MongoDB : données={stats['storageSize']:.2f} Mo, index={stats['indexSize']:.2f} Mo, total={total_mb:.2f} Mo")
-
         validate_migration(db, postgres_tables_rows)
 
 
