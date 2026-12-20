@@ -1,0 +1,21 @@
+year,round,nom_course,date,nom_circuit,location,country,positionOrder,grid,points,laps,time,nom_pilote,code,nom_constructeur,status
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,1,2,25.0,78,1:38:56.820,Max Verstappen,VER,Red Bull,Finished
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,2,4,18.0,78,+8.968,Carlos Sainz,SAI,Ferrari,Finished
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,3,5,15.0,78,+19.427,Lando Norris,NOR,McLaren,Finished
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,4,9,12.0,78,+20.490,Sergio Pérez,PER,Red Bull,Finished
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,5,8,10.0,78,+52.591,Sebastian Vettel,VET,Aston Martin,Finished
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,6,6,8.0,78,+53.896,Pierre Gasly,GAS,AlphaTauri,Finished
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,7,7,7.0,78,+1:08.231,Lewis Hamilton,HAM,Mercedes,Finished
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,8,13,4.0,77,,Lance Stroll,STR,Aston Martin,+1 Lap
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,9,11,2.0,77,,Esteban Ocon,OCO,Alpine F1 Team,+1 Lap
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,10,10,1.0,77,,Antonio Giovinazzi,GIO,Alfa Romeo,+1 Lap
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,11,14,0.0,77,,Kimi Räikkönen,RAI,Alfa Romeo,+1 Lap
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,12,12,0.0,77,,Daniel Ricciardo,RIC,McLaren,+1 Lap
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,13,17,0.0,77,,Fernando Alonso,ALO,Alpine F1 Team,+1 Lap
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,14,15,0.0,77,,George Russell,RUS,Williams,+1 Lap
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,15,18,0.0,77,,Nicholas Latifi,LAT,Williams,+1 Lap
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,16,16,0.0,77,,Yuki Tsunoda,TSU,AlphaTauri,+1 Lap
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,17,19,0.0,75,,Nikita Mazepin,MAZ,Haas F1 Team,+3 Laps
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,18,20,0.0,75,,Mick Schumacher,MSC,Haas F1 Team,+3 Laps
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,19,3,0.0,29,,Valtteri Bottas,BOT,Mercedes,Wheel nut
+2021,5,Monaco Grand Prix,2021-05-23,Circuit de Monaco,Monte-Carlo,Monaco,20,1,0.0,0,,Charles Leclerc,LEC,Ferrari,Driveshaft

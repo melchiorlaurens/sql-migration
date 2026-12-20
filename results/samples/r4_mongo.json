@@ -1,0 +1,274 @@
+[
+  {
+    "tours_totaux": 1531,
+    "meilleur_tour_ms": 55404,
+    "circuitId": 82,
+    "nom_circuit": "Bahrain International Circuit - Outer Track",
+    "country": "Bahrain",
+    "tour_moyen_ms": 63150.0
+  },
+  {
+    "tours_totaux": 19309,
+    "meilleur_tour_ms": 65619,
+    "circuitId": 70,
+    "nom_circuit": "Red Bull Ring",
+    "country": "Austria",
+    "tour_moyen_ms": 73106.0
+  },
+  {
+    "tours_totaux": 13936,
+    "meilleur_tour_ms": 73078,
+    "circuitId": 7,
+    "nom_circuit": "Circuit Gilles Villeneuve",
+    "country": "Canada",
+    "tour_moyen_ms": 81789.0
+  },
+  {
+    "tours_totaux": 2532,
+    "meilleur_tour_ms": 78750,
+    "circuitId": 75,
+    "nom_circuit": "Autódromo Internacional do Algarve",
+    "country": "Portugal",
+    "tour_moyen_ms": 85383.0
+  },
+  {
+    "tours_totaux": 5030,
+    "meilleur_tour_ms": 75545,
+    "circuitId": 10,
+    "nom_circuit": "Hockenheimring",
+    "country": "Germany",
+    "tour_moyen_ms": 86894.0
+  },
+  {
+    "tours_totaux": 16043,
+    "meilleur_tour_ms": 75743,
+    "circuitId": 4,
+    "nom_circuit": "Circuit de Barcelona-Catalunya",
+    "country": "Spain",
+    "tour_moyen_ms": 87968.0
+  },
+  {
+    "tours_totaux": 16981,
+    "meilleur_tour_ms": 76627,
+    "circuitId": 11,
+    "nom_circuit": "Hungaroring",
+    "country": "Hungary",
+    "tour_moyen_ms": 88528.0
+  },
+  {
+    "tours_totaux": 16690,
+    "meilleur_tour_ms": 72909,
+    "circuitId": 6,
+    "nom_circuit": "Circuit de Monaco",
+    "country": "Monaco",
+    "tour_moyen_ms": 89220.0
+  },
+  {
+    "tours_totaux": 15255,
+    "meilleur_tour_ms": 70540,
+    "circuitId": 18,
+    "nom_circuit": "Autódromo José Carlos Pace",
+    "country": "Brazil",
+    "tour_moyen_ms": 89442.0
+  },
+  {
+    "tours_totaux": 8247,
+    "meilleur_tour_ms": 71097,
+    "circuitId": 39,
+    "nom_circuit": "Circuit Park Zandvoort",
+    "country": "Netherlands",
+    "tour_moyen_ms": 90006.0
+  },
+  {
+    "tours_totaux": 14333,
+    "meilleur_tour_ms": 77774,
+    "circuitId": 32,
+    "nom_circuit": "Autódromo Hermanos Rodríguez",
+    "country": "Mexico",
+    "tour_moyen_ms": 90059.0
+  },
+  {
+    "tours_totaux": 5826,
+    "meilleur_tour_ms": 75484,
+    "circuitId": 21,
+    "nom_circuit": "Autodromo Enzo e Dino Ferrari",
+    "country": "Italy",
+    "tour_moyen_ms": 91870.0
+  },
+  {
+    "tours_totaux": 5261,
+    "meilleur_tour_ms": 82384,
+    "circuitId": 78,
+    "nom_circuit": "Losail International Circuit",
+    "country": "Qatar",
+    "tour_moyen_ms": 92242.0
+  },
+  {
+    "tours_totaux": 12726,
+    "meilleur_tour_ms": 80901,
+    "circuitId": 14,
+    "nom_circuit": "Autodromo Nazionale di Monza",
+    "country": "Italy",
+    "tour_moyen_ms": 94526.0
+  },
+  {
+    "tours_totaux": 1017,
+    "meilleur_tour_ms": 88139,
+    "circuitId": 20,
+    "nom_circuit": "Nürburgring",
+    "country": "Germany",
+    "tour_moyen_ms": 96282.0
+  },
+  {
+    "tours_totaux": 5343,
+    "meilleur_tour_ms": 89708,
+    "circuitId": 79,
+    "nom_circuit": "Miami International Autodrome",
+    "country": "USA",
+    "tour_moyen_ms": 96838.0
+  },
+  {
+    "tours_totaux": 12601,
+    "meilleur_tour_ms": 85637,
+    "circuitId": 24,
+    "nom_circuit": "Yas Marina Circuit",
+    "country": "UAE",
+    "tour_moyen_ms": 100859.0
+  },
+  {
+    "tours_totaux": 10540,
+    "meilleur_tour_ms": 79813,
+    "circuitId": 1,
+    "nom_circuit": "Albert Park Grand Prix Circuit",
+    "country": "Australia",
+    "tour_moyen_ms": 101007.0
+  },
+  {
+    "tours_totaux": 3955,
+    "meilleur_tour_ms": 92740,
+    "circuitId": 34,
+    "nom_circuit": "Circuit Paul Ricard",
+    "country": "France",
+    "tour_moyen_ms": 101222.0
+  },
+  {
+    "tours_totaux": 1105,
+    "meilleur_tour_ms": 95587,
+    "circuitId": 81,
+    "nom_circuit": "Madring",
+    "country": "Spain",
+    "tour_moyen_ms": 101759.0
+  },
+  {
+    "tours_totaux": 2223,
+    "meilleur_tour_ms": 90432,
+    "circuitId": 5,
+    "nom_circuit": "Istanbul Park",
+    "country": "Turkey",
+    "tour_moyen_ms": 101814.0
+  },
+  {
+    "tours_totaux": 3751,
+    "meilleur_tour_ms": 93365,
+    "circuitId": 80,
+    "nom_circuit": "Las Vegas Strip Street Circuit",
+    "country": "United States",
+    "tour_moyen_ms": 103020.0
+  },
+  {
+    "tours_totaux": 12574,
+    "meilleur_tour_ms": 92014,
+    "circuitId": 3,
+    "nom_circuit": "Bahrain International Circuit",
+    "country": "Bahrain",
+    "tour_moyen_ms": 103272.0
+  },
+  {
+    "tours_totaux": 9453,
+    "meilleur_tour_ms": 94742,
+    "circuitId": 17,
+    "nom_circuit": "Shanghai International Circuit",
+    "country": "China",
+    "tour_moyen_ms": 104743.0
+  },
+  {
+    "tours_totaux": 11996,
+    "meilleur_tour_ms": 96169,
+    "circuitId": 69,
+    "nom_circuit": "Circuit of the Americas",
+    "country": "USA",
+    "tour_moyen_ms": 105638.0
+  },
+  {
+    "tours_totaux": 7498,
+    "meilleur_tour_ms": 95761,
+    "circuitId": 71,
+    "nom_circuit": "Sochi Autodrom",
+    "country": "Russia",
+    "tour_moyen_ms": 106137.0
+  },
+  {
+    "tours_totaux": 5128,
+    "meilleur_tour_ms": 94080,
+    "circuitId": 2,
+    "nom_circuit": "Sepang International Circuit",
+    "country": "Malaysia",
+    "tour_moyen_ms": 108652.0
+  },
+  {
+    "tours_totaux": 10406,
+    "meilleur_tour_ms": 90965,
+    "circuitId": 22,
+    "nom_circuit": "Suzuka Circuit",
+    "country": "Japan",
+    "tour_moyen_ms": 109619.0
+  },
+  {
+    "tours_totaux": 4396,
+    "meilleur_tour_ms": 90734,
+    "circuitId": 77,
+    "nom_circuit": "Jeddah Corniche Circuit",
+    "country": "Saudi Arabia",
+    "tour_moyen_ms": 110044.0
+  },
+  {
+    "tours_totaux": 12195,
+    "meilleur_tour_ms": 93808,
+    "circuitId": 15,
+    "nom_circuit": "Marina Bay Street Circuit",
+    "country": "Singapore",
+    "tour_moyen_ms": 112386.0
+  },
+  {
+    "tours_totaux": 12874,
+    "meilleur_tour_ms": 87097,
+    "circuitId": 9,
+    "nom_circuit": "Silverstone Circuit",
+    "country": "UK",
+    "tour_moyen_ms": 114097.0
+  },
+  {
+    "tours_totaux": 9586,
+    "meilleur_tour_ms": 104701,
+    "circuitId": 13,
+    "nom_circuit": "Circuit de Spa-Francorchamps",
+    "country": "Belgium",
+    "tour_moyen_ms": 118837.0
+  },
+  {
+    "tours_totaux": 9345,
+    "meilleur_tour_ms": 103009,
+    "circuitId": 73,
+    "nom_circuit": "Baku City Circuit",
+    "country": "Azerbaijan",
+    "tour_moyen_ms": 119996.0
+  },
+  {
+    "tours_totaux": 778,
+    "meilleur_tour_ms": 78833,
+    "circuitId": 76,
+    "nom_circuit": "Autodromo Internazionale del Mugello",
+    "country": "Italy",
+    "tour_moyen_ms": 141405.0
+  }
+]

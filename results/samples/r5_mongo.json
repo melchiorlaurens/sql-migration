@@ -1,0 +1,102 @@
+[
+  {
+    "nb_abandons": 20,
+    "nom_circuit": "Autodromo Nazionale di Monza",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 14,
+    "nom_circuit": "Circuit de Monaco",
+    "cause_abandon": "Accident"
+  },
+  {
+    "nb_abandons": 13,
+    "nom_circuit": "Circuit de Spa-Francorchamps",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 11,
+    "nom_circuit": "Nürburgring",
+    "cause_abandon": "Accident"
+  },
+  {
+    "nb_abandons": 8,
+    "nom_circuit": "Kyalami",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 8,
+    "nom_circuit": "Silverstone Circuit",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 7,
+    "nom_circuit": "Circuit de Spa-Francorchamps",
+    "cause_abandon": "Transmission"
+  },
+  {
+    "nb_abandons": 7,
+    "nom_circuit": "Reims-Gueux",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 6,
+    "nom_circuit": "Autodromo Nazionale di Monza",
+    "cause_abandon": "Gearbox"
+  },
+  {
+    "nb_abandons": 6,
+    "nom_circuit": "Circuit Paul Ricard",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 6,
+    "nom_circuit": "Circuit de Monaco",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 6,
+    "nom_circuit": "Circuit de Spa-Francorchamps",
+    "cause_abandon": "Accident"
+  },
+  {
+    "nb_abandons": 6,
+    "nom_circuit": "Hockenheimring",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 6,
+    "nom_circuit": "Nürburgring",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 6,
+    "nom_circuit": "Suzuka Circuit",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 6,
+    "nom_circuit": "Watkins Glen",
+    "cause_abandon": "Engine"
+  },
+  {
+    "nb_abandons": 5,
+    "nom_circuit": "Autodromo Nazionale di Monza",
+    "cause_abandon": "Suspension"
+  },
+  {
+    "nb_abandons": 5,
+    "nom_circuit": "Autodromo Nazionale di Monza",
+    "cause_abandon": "Accident"
+  },
+  {
+    "nb_abandons": 5,
+    "nom_circuit": "Autódromo José Carlos Pace",
+    "cause_abandon": "Collision"
+  },
+  {
+    "nb_abandons": 5,
+    "nom_circuit": "Autódromo Juan y Oscar Gálvez",
+    "cause_abandon": "Engine"
+  }
+]

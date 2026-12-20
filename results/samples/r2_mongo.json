@@ -1,0 +1,222 @@
+[
+  {
+    "_id": 1,
+    "forename": "Lewis",
+    "surname": "Hamilton",
+    "nationality": "British",
+    "careerStats": {
+      "racesCount": 402,
+      "wins": 106,
+      "totalPoints": 5203.5
+    }
+  },
+  {
+    "_id": 30,
+    "forename": "Michael",
+    "surname": "Schumacher",
+    "nationality": "German",
+    "careerStats": {
+      "racesCount": 308,
+      "wins": 91,
+      "totalPoints": 1566.0
+    }
+  },
+  {
+    "_id": 830,
+    "forename": "Max",
+    "surname": "Verstappen",
+    "nationality": "Dutch",
+    "careerStats": {
+      "racesCount": 255,
+      "wins": 75,
+      "totalPoints": 3597.5
+    }
+  },
+  {
+    "_id": 117,
+    "forename": "Alain",
+    "surname": "Prost",
+    "nationality": "French",
+    "careerStats": {
+      "racesCount": 202,
+      "wins": 51,
+      "totalPoints": 798.5
+    }
+  },
+  {
+    "_id": 20,
+    "forename": "Sebastian",
+    "surname": "Vettel",
+    "nationality": "German",
+    "careerStats": {
+      "racesCount": 294,
+      "wins": 47,
+      "totalPoints": 2948.0
+    }
+  },
+  {
+    "_id": 102,
+    "forename": "Ayrton",
+    "surname": "Senna",
+    "nationality": "Brazilian",
+    "careerStats": {
+      "racesCount": 162,
+      "wins": 41,
+      "totalPoints": 614.0
+    }
+  },
+  {
+    "_id": 4,
+    "forename": "Fernando",
+    "surname": "Alonso",
+    "nationality": "Spanish",
+    "careerStats": {
+      "racesCount": 450,
+      "wins": 32,
+      "totalPoints": 2387.0
+    }
+  },
+  {
+    "_id": 95,
+    "forename": "Nigel",
+    "surname": "Mansell",
+    "nationality": "British",
+    "careerStats": {
+      "racesCount": 192,
+      "wins": 31,
+      "totalPoints": 482.0
+    }
+  },
+  {
+    "_id": 328,
+    "forename": "Jackie",
+    "surname": "Stewart",
+    "nationality": "British",
+    "careerStats": {
+      "racesCount": 100,
+      "wins": 27,
+      "totalPoints": 360.0
+    }
+  },
+  {
+    "_id": 182,
+    "forename": "Niki",
+    "surname": "Lauda",
+    "nationality": "Austrian",
+    "careerStats": {
+      "racesCount": 174,
+      "wins": 25,
+      "totalPoints": 420.5
+    }
+  },
+  {
+    "_id": 373,
+    "forename": "Jim",
+    "surname": "Clark",
+    "nationality": "British",
+    "careerStats": {
+      "racesCount": 73,
+      "wins": 25,
+      "totalPoints": 274.0
+    }
+  },
+  {
+    "_id": 579,
+    "forename": "Juan",
+    "surname": "Fangio",
+    "nationality": "Argentine",
+    "careerStats": {
+      "racesCount": 58,
+      "wins": 24,
+      "totalPoints": 279.14
+    }
+  },
+  {
+    "_id": 3,
+    "forename": "Nico",
+    "surname": "Rosberg",
+    "nationality": "German",
+    "careerStats": {
+      "racesCount": 206,
+      "wins": 23,
+      "totalPoints": 1594.5
+    }
+  },
+  {
+    "_id": 137,
+    "forename": "Nelson",
+    "surname": "Piquet",
+    "nationality": "Brazilian",
+    "careerStats": {
+      "racesCount": 207,
+      "wins": 23,
+      "totalPoints": 485.5
+    }
+  },
+  {
+    "_id": 71,
+    "forename": "Damon",
+    "surname": "Hill",
+    "nationality": "British",
+    "careerStats": {
+      "racesCount": 122,
+      "wins": 22,
+      "totalPoints": 360.0
+    }
+  },
+  {
+    "_id": 8,
+    "forename": "Kimi",
+    "surname": "Räikkönen",
+    "nationality": "Finnish",
+    "careerStats": {
+      "racesCount": 352,
+      "wins": 21,
+      "totalPoints": 1873.0
+    }
+  },
+  {
+    "_id": 57,
+    "forename": "Mika",
+    "surname": "Häkkinen",
+    "nationality": "Finnish",
+    "careerStats": {
+      "racesCount": 165,
+      "wins": 20,
+      "totalPoints": 420.0
+    }
+  },
+  {
+    "_id": 475,
+    "forename": "Stirling",
+    "surname": "Moss",
+    "nationality": "British",
+    "careerStats": {
+      "racesCount": 73,
+      "wins": 16,
+      "totalPoints": 186.5
+    }
+  },
+  {
+    "_id": 18,
+    "forename": "Jenson",
+    "surname": "Button",
+    "nationality": "British",
+    "careerStats": {
+      "racesCount": 309,
+      "wins": 15,
+      "totalPoints": 1235.0
+    }
+  },
+  {
+    "_id": 846,
+    "forename": "Lando",
+    "surname": "Norris",
+    "nationality": "British",
+    "careerStats": {
+      "racesCount": 174,
+      "wins": 14,
+      "totalPoints": 1585.0
+    }
+  }
+]

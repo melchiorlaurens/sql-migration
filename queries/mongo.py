@@ -194,7 +194,7 @@ def r7(db):
     return rows
 
 
-def w1(db):
+def w1_insert(db):
     db.races.update_one(
         {"_id": 1132},
         {
