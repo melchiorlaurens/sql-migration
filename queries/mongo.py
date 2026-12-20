@@ -1,7 +1,5 @@
 """Requêtes R1–R7 et W1–W2 pour MongoDB (pymongo)."""
 
-from pymongo import UpdateOne
-
 
 def r1(db):
     return db.races.find_one(
@@ -196,46 +194,64 @@ def r7(db):
     return rows
 
 
-def w1(db, payload):
-    race_doc = payload["mongo_race"]
-    db.races.insert_one(race_doc)
+def w1(db):
+    db.races.update_one(
+        {"_id": 1132},
+        {
+            "$push": {
+                "results": {
+                    "resultId": 99901,
+                    "number": 5,
+                    "grid": 1,
+                    "position": 1,
+                    "positionText": "1",
+                    "positionOrder": 1,
+                    "points": 25.0,
+                    "laps": 52,
+                    "status": "Finished",
+                    "driver": {
+                        "driverId": 20,
+                        "driverRef": "vettel",
+                        "forename": "Sebastian",
+                        "surname": "Vettel",
+                        "code": "VET",
+                    },
+                    "constructor": {
+                        "constructorId": 6,
+                        "constructorRef": "ferrari",
+                        "name": "Ferrari",
+                    },
+                }
+            }
+        },
+    )
+    db.drivers.update_one(
+        {"_id": 20},
+        {
+            "$inc": {
+                "careerStats.racesCount": 1,
+                "careerStats.wins": 1,
+                "careerStats.totalPoints": 25.0,
+            }
+        },
+    )
 
-    updates = []
-    for res in race_doc["results"]:
-        updates.append(
-            UpdateOne(
-                {"_id": res["driver"]["driverId"]},
-                {
-                    "$inc": {
-                        "careerStats.racesCount": 1,
-                        "careerStats.wins": 1 if res["position"] == 1 else 0,
-                        "careerStats.totalPoints": res["points"],
-                    }
-                },
-            )
-        )
-    db.drivers.bulk_write(updates)
 
-
-def w1_delete(db, payload):
-    race_doc = payload["mongo_race"]
-    db.races.delete_one({"_id": race_doc["_id"]})
-
-    updates = []
-    for res in race_doc["results"]:
-        updates.append(
-            UpdateOne(
-                {"_id": res["driver"]["driverId"]},
-                {
-                    "$inc": {
-                        "careerStats.racesCount": -1,
-                        "careerStats.wins": -1 if res["position"] == 1 else 0,
-                        "careerStats.totalPoints": -res["points"],
-                    }
-                },
-            )
-        )
-    db.drivers.bulk_write(updates)
+def w1_delete(db):
+    db.races.update_one(
+        {"_id": 1132},
+        {"$pull": {"results": {"resultId": 99901}}},
+    )
+    db.drivers.update_one(
+        {"_id": 20},
+        {
+            "$inc": {
+                "careerStats.racesCount": -1,
+                "careerStats.wins": -1,
+                "careerStats.totalPoints": -25.0,
+            }
+        },
+    )
 
 
 def w2(db):

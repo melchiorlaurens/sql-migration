@@ -1,7 +1,2 @@
--- Suppression du Grand Prix de test
-BEGIN;
-
-DELETE FROM ergastf1.results WHERE raceid = 9999;
-DELETE FROM ergastf1.races WHERE raceid = 9999;
-
-COMMIT;
+-- W1 : Suppression du résultat de test
+DELETE FROM ergastf1.results WHERE resultid = 99901;
