@@ -1,45 +1,38 @@
-// =============================================================================
-// Import Neo4j, 9 tables Ergast retenues
-// Base vide requise avant exécution :
-//   cypher-shell -d neo4j -u neo4j -f import_neo4j.cypher
-// =============================================================================
-
+// Import Neo4j, 9 tables retenues
 // Contraintes
 
-// 01 — Les saisons
+// saisons
 CREATE CONSTRAINT seasons_pk IF NOT EXISTS
 FOR (n:Season) REQUIRE n.year IS UNIQUE;
 
-// 02 — Les circuits
+// circuits
 CREATE CONSTRAINT circuits_pk IF NOT EXISTS
 FOR (n:Circuit) REQUIRE n.circuitId IS UNIQUE;
 
-// 03 — Les pilotes
+// pilotes
 CREATE CONSTRAINT drivers_pk IF NOT EXISTS
 FOR (n:Driver) REQUIRE n.driverId IS UNIQUE;
 
-// 04 — Les écuries
+// écuries
 CREATE CONSTRAINT constructors_pk IF NOT EXISTS
 FOR (n:Constructor) REQUIRE n.constructorId IS UNIQUE;
 
-// 05 — Les statuts d'arrivée
+// statuts d'arrivée
 CREATE CONSTRAINT status_pk IF NOT EXISTS
 FOR (n:Status) REQUIRE n.statusId IS UNIQUE;
 
-// 06 — Les Grands Prix
+// Grands Prix
 CREATE CONSTRAINT races_pk IF NOT EXISTS
 FOR (n:Race) REQUIRE n.raceId IS UNIQUE;
 
-// Entités de base
-
-// 07 — Les saisons
+// saisons
 LOAD CSV WITH HEADERS FROM "file:///f1/seasons.csv" AS row
 CALL (row) {
   CREATE (n:Season {year: toInteger(row.year)})
   SET n.url = row.url
 } IN TRANSACTIONS OF 5000 ROWS;
 
-// 08 — Les circuits
+// circuits
 LOAD CSV WITH HEADERS FROM "file:///f1/circuits.csv" AS row
 CALL (row) {
   CREATE (n:Circuit {circuitId: toInteger(row.circuitid)})
@@ -49,7 +42,7 @@ CALL (row) {
       n.alt = toInteger(row.alt), n.url = row.url
 } IN TRANSACTIONS OF 5000 ROWS;
 
-// 09 — Les pilotes
+// pilotes
 LOAD CSV WITH HEADERS FROM "file:///f1/drivers.csv" AS row
 CALL (row) {
   CREATE (n:Driver {driverId: toInteger(row.driverid)})
@@ -61,7 +54,7 @@ CALL (row) {
       n.nationality = row.nationality, n.url = row.url
 } IN TRANSACTIONS OF 5000 ROWS;
 
-// 10 — Les écuries
+// écuries
 LOAD CSV WITH HEADERS FROM "file:///f1/constructors.csv" AS row
 CALL (row) {
   CREATE (n:Constructor {constructorId: toInteger(row.constructorid)})
@@ -69,16 +62,14 @@ CALL (row) {
       n.nationality = row.nationality, n.url = row.url
 } IN TRANSACTIONS OF 5000 ROWS;
 
-// 11 — Les statuts d'arrivée
+// statuts d'arrivée
 LOAD CSV WITH HEADERS FROM "file:///f1/status.csv" AS row
 CALL (row) {
   CREATE (n:Status {statusId: toInteger(row.statusid)})
   SET n.status = row.status
 } IN TRANSACTIONS OF 5000 ROWS;
 
-// Grands Prix et résultats
-
-// 12 — Les Grands Prix
+// Grands Prix
 LOAD CSV WITH HEADERS FROM "file:///f1/races.csv" AS row
 CALL (row) {
   MATCH (p0:Season {year: toInteger(row.year)})
@@ -114,7 +105,7 @@ CALL (row) {
   CREATE (n)-[:HELD_AT]->(p1)
 } IN TRANSACTIONS OF 5000 ROWS;
 
-// 13 — Les résultats des Grands Prix
+// résultats des Grands Prix
 LOAD CSV WITH HEADERS FROM "file:///f1/results.csv" AS row
 CALL (row) {
   MATCH (pilote:Driver {driverId: toInteger(row.driverid)})
@@ -145,12 +136,9 @@ CALL (row) {
   CREATE (res)-[:HAS_STATUS]->(statut)
 } IN TRANSACTIONS OF 5000 ROWS;
 
-// --- 4. Import des temps au tour et des arrêts aux stands --------------------
-// (Tables hors périmètre retirées : qualifying, sprint_results,
-//  driver_standings, constructor_standings, constructor_results)
-// (Relations renommées pour isoler les arêtes de Result dans Neo4j)
+// temps au tour et arrêts aux stands
 
-// 14 (ex-19) — Les temps au tour
+// temps au tour
 LOAD CSV WITH HEADERS FROM "file:///f1/laptimes.csv" AS row
 CALL (row) { MATCH (p0:Driver {driverId: toInteger(row.driverid)})
              MATCH (p1:Race {raceId: toInteger(row.raceid)})
@@ -161,7 +149,7 @@ CALL (row) { MATCH (p0:Driver {driverId: toInteger(row.driverid)})
   CREATE (n)-[:LAP_FOR_DRIVER]->(p0) CREATE (n)-[:LAP_IN_RACE]->(p1)
 } IN TRANSACTIONS OF 5000 ROWS;
 
-// 15 (ex-20) — Les arrêts aux stands
+// arrêts aux stands
 LOAD CSV WITH HEADERS FROM "file:///f1/pitstops.csv" AS row
 CALL (row) { MATCH (p0:Driver {driverId: toInteger(row.driverid)})
              MATCH (p1:Race {raceId: toInteger(row.raceid)})
@@ -173,7 +161,7 @@ CALL (row) { MATCH (p0:Driver {driverId: toInteger(row.driverid)})
   CREATE (n)-[:PIT_FOR_DRIVER]->(p0) CREATE (n)-[:PIT_IN_RACE]->(p1)
 } IN TRANSACTIONS OF 5000 ROWS;
 
-// Index complémentaires pour les requêtes R1–R7 et W2
+// index pour les requêtes R1–R7 et W2
 
 CREATE INDEX races_year_name IF NOT EXISTS
 FOR (n:Race) ON (n.year, n.name);
